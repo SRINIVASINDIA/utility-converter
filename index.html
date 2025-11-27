@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Utility Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .unit-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            color: #333;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        .success {
+            color: #155724;
+            background: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .unit-row {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Utility Converter</h1>
+        
+        <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" onchange="updateUnits()">
+                <option value="temperature">Temperature</option>
+                <option value="length">Length</option>
+                <option value="weight">Weight</option>
+                <option value="time">Time</option>
+            </select>
+        </div>
+
+        <div class="unit-row">
+            <div class="form-group">
+                <label for="fromUnit">From</label>
+                <select id="fromUnit"></select>
+            </div>
+            <div class="form-group">
+                <label for="toUnit">To</label>
+                <select id="toUnit"></select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="inputValue">Value</label>
+            <input type="number" id="inputValue" placeholder="Enter value to convert" step="any">
+        </div>
+
+        <button onclick="convert()">Convert</button>
+
+        <div class="form-group">
+            <label>Result</label>
+            <div id="result" class="result">Enter a value and click Convert</div>
+        </div>
+    </div>
+
+    <script>
+        const units = {
+            temperature: {
+                celsius: 'Celsius (°C)',
+                fahrenheit: 'Fahrenheit (°F)',
+                kelvin: 'Kelvin (K)'
+            },
+            length: {
+                meters: 'Meters (m)',
+                kilometers: 'Kilometers (km)',
+                centimeters: 'Centimeters (cm)',
+                millimeters: 'Millimeters (mm)'
+            },
+            weight: {
+                kilograms: 'Kilograms (kg)',
+                grams: 'Grams (g)',
+                pounds: 'Pounds (lbs)'
+            },
+            time: {
+                seconds: 'Seconds (s)',
+                minutes: 'Minutes (min)',
+                hours: 'Hours (h)'
+            }
+        };
+
+        function updateUnits() {
+            const category = document.getElementById('category').value;
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            
+            // Clear existing options
+            fromUnit.innerHTML = '';
+            toUnit.innerHTML = '';
+            
+            // Add new options
+            Object.keys(units[category]).forEach(unit => {
+                const option1 = new Option(units[category][unit], unit);
+                const option2 = new Option(units[category][unit], unit);
+                fromUnit.add(option1);
+                toUnit.add(option2);
+            });
+            
+            // Set different default values
+            if (toUnit.options.length > 1) {
+                toUnit.selectedIndex = 1;
+            }
+            
+            // Clear result
+            document.getElementById('result').textContent = 'Enter a value and click Convert';
+            document.getElementById('result').className = 'result';
+        }
+
+        function convert() {
+            const category = document.getElementById('category').value;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const inputValue = parseFloat(document.getElementById('inputValue').value);
+            const resultDiv = document.getElementById('result');
+
+            // Validation
+            if (isNaN(inputValue) || document.getElementById('inputValue').value === '') {
+                resultDiv.textContent = 'Please enter a valid number';
+                resultDiv.className = 'result error';
+                return;
+            }
+
+            if (fromUnit === toUnit) {
+                resultDiv.textContent = `${inputValue} ${units[category][fromUnit]}`;
+                resultDiv.className = 'result success';
+                return;
+            }
+
+            let result;
+            
+            try {
+                switch (category) {
+                    case 'temperature':
+                        result = convertTemperature(inputValue, fromUnit, toUnit);
+                        break;
+                    case 'length':
+                        result = convertLength(inputValue, fromUnit, toUnit);
+                        break;
+                    case 'weight':
+                        result = convertWeight(inputValue, fromUnit, toUnit);
+                        break;
+                    case 'time':
+                        result = convertTime(inputValue, fromUnit, toUnit);
+                        break;
+                }
+
+                resultDiv.textContent = `${result.toFixed(6).replace(/\.?0+$/, '')} ${units[category][toUnit]}`;
+                resultDiv.className = 'result success';
+            } catch (error) {
+                resultDiv.textContent = 'Conversion error occurred';
+                resultDiv.className = 'result error';
+            }
+        }
+
+        function convertTemperature(value, from, to) {
+            // Convert to Celsius first
+            let celsius;
+            switch (from) {
+                case 'celsius':
+                    celsius = value;
+                    break;
+                case 'fahrenheit':
+                    celsius = (value - 32) * 5/9;
+                    break;
+                case 'kelvin':
+                    celsius = value - 273.15;
+                    break;
+            }
+
+            // Convert from Celsius to target
+            switch (to) {
+                case 'celsius':
+                    return celsius;
+                case 'fahrenheit':
+                    return celsius * 9/5 + 32;
+                case 'kelvin':
+                    return celsius + 273.15;
+            }
+        }
+
+        function convertLength(value, from, to) {
+            // Convert to meters first
+            let meters;
+            switch (from) {
+                case 'meters':
+                    meters = value;
+                    break;
+                case 'kilometers':
+                    meters = value * 1000;
+                    break;
+                case 'centimeters':
+                    meters = value / 100;
+                    break;
+                case 'millimeters':
+                    meters = value / 1000;
+                    break;
+            }
+
+            // Convert from meters to target
+            switch (to) {
+                case 'meters':
+                    return meters;
+                case 'kilometers':
+                    return meters / 1000;
+                case 'centimeters':
+                    return meters * 100;
+                case 'millimeters':
+                    return meters * 1000;
+            }
+        }
+
+        function convertWeight(value, from, to) {
+            // Convert to grams first
+            let grams;
+            switch (from) {
+                case 'grams':
+                    grams = value;
+                    break;
+                case 'kilograms':
+                    grams = value * 1000;
+                    break;
+                case 'pounds':
+                    grams = value * 453.592;
+                    break;
+            }
+
+            // Convert from grams to target
+            switch (to) {
+                case 'grams':
+                    return grams;
+                case 'kilograms':
+                    return grams / 1000;
+                case 'pounds':
+                    return grams / 453.592;
+            }
+        }
+
+        function convertTime(value, from, to) {
+            // Convert to seconds first
+            let seconds;
+            switch (from) {
+                case 'seconds':
+                    seconds = value;
+                    break;
+                case 'minutes':
+                    seconds = value * 60;
+                    break;
+                case 'hours':
+                    seconds = value * 3600;
+                    break;
+            }
+
+            // Convert from seconds to target
+            switch (to) {
+                case 'seconds':
+                    return seconds;
+                case 'minutes':
+                    return seconds / 60;
+                case 'hours':
+                    return seconds / 3600;
+            }
+        }
+
+        // Initialize the app
+        updateUnits();
+
+        // Allow Enter key to trigger conversion
+        document.getElementById('inputValue').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                convert();
+            }
+        });
+    </script>
+</body>
+</html>
